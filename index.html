@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NovaNet Finanzas" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1936'/%3E%3Cpath d='M 28 34 A 30 30 0 0 1 72 34' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M 36 45 A 19 19 0 0 1 64 45' fill='none' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round'/%3E%3Ctext x='50' y='77' font-size='34' font-weight='800' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3EN%3Ctspan fill='%2338bdf8'%3EN%3C/tspan%3E%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22NovaNet%20Finanzas%22%2C%22short_name%22%3A%22NovaNet%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D" />
+  <title>NovaNet · Mis Finanzas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --cyan: #06b6d4;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 86px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .brand-logo svg { height: 32px; width: auto; display: block; }
+    .brand h1 { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .brand p { font-size: 0.66rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+    .rate-box span { color: var(--muted); white-space: nowrap; }
+    .rate-box input {
+      width: 72px;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: right;
+      outline: none;
+    }
+    .sync-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sync-btn.spinning { animation: spin 0.8s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    main { padding: 14px; max-width: 560px; margin: 0 auto; }
+    .tab-pane { display: none; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .big-num { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; }
+    .bs-sub { font-size: 0.8rem; color: var(--primary); margin-top: 2px; font-weight: 600; }
+    .inf-note {
+      font-size: 0.73rem;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .stat-box .label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-box .val { font-size: 1.12rem; font-weight: 700; }
+    .stat-box .sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .progress-wrap {
+      background: #0f172a;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    label.field-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .form-row { margin-bottom: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #0f172a; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-violet { background: var(--violet); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger-outline { background: transparent; border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; width: auto; }
+
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .day-pills::-webkit-scrollbar { display: none; }
+    .day-pill {
+      flex: 0 0 auto;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      min-width: 72px;
+      transition: all 0.15s ease;
+    }
+    .day-pill .dp-amt {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .day-pill.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+    .day-pill.active .dp-amt { color: #052e16; }
+
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .quick-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 10px;
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .quick-btn:active { transform: scale(0.97); border-color: var(--primary); }
+    .quick-btn .q-title { font-size: 0.82rem; font-weight: 700; }
+    .quick-btn .q-price { font-size: 1.05rem; font-weight: 800; color: var(--green); margin-top: 4px; }
+    .quick-btn .q-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item .info { flex: 1; min-width: 0; }
+    .list-item .title { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-item .meta { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+    .list-item .amount { text-align: right; font-weight: 700; font-size: 0.86rem; white-space: nowrap; }
+    .icon-btn {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--rose);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .paid-toggle {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .paid-toggle.pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    canvas.donut { width: 148px; height: 148px; flex-shrink: 0; }
+    .legend { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 7px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.79rem; gap: 8px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 1fr 62px 92px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    .split-row:last-child { border-bottom: none; }
+    .split-row .s-name { font-size: 0.83rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .split-row input[type="number"] { padding: 6px 5px; text-align: center; font-size: 0.84rem; }
+    .split-row .s-amt { text-align: right; font-weight: 700; font-size: 0.86rem; }
+    .split-row .s-bs { text-align: right; font-size: 0.67rem; color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+    .badge-red { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .badge-green { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .badge-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .badge-amber { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+    .mini-hist {
+      margin-top: 8px;
+      padding-left: 8px;
+      border-left: 2px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 12px 0; }
+    .fund-header-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="136" height="34" role="img" aria-label="NovaNet">
+  <defs>
+    <linearGradient id="nnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="nnBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1936"/>
+      <stop offset="100%" stop-color="#0f294a"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="4" width="256" height="56" rx="12" fill="url(#nnBg)" stroke="#1e3a5f" stroke-width="1.5"/>
+  <path d="M 67 22 A 14 14 0 0 1 89 22" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M 71 27 A 9 9 0 0 1 85 27" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="78" cy="31.5" r="2.2" fill="#38bdf8"/>
+  <text x="16" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="#ffffff">Nova</text>
+  <text x="103" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.8" fill="url(#nnGrad)">Net</text>
+</svg></div>
+      <div>
+        <h1>Mis Finanzas</h1>
+        <p id="rateStatusText">Tasa manual · Toca 🔄 para BCV</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="rate-box">
+        <span>Bs/$</span>
+        <input type="text" id="exchangeRate" inputmode="decimal" placeholder="50,00" value="50" />
+      </div>
+      <button class="sync-btn" id="syncRateBtn" onclick="fetchAutoRate(true)" title="Actualizar tasa BCV">🔄</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: PLAN DE AÑO -->
+    <section id="tab-plan" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>Meta de Ahorro (Valor Real hoy)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-danger-outline btn-sm" onclick="resetGoalSaved()">En $0</button>
+            <button class="btn btn-outline btn-sm" onclick="editGoalTarget()">Editar meta</button>
+          </div>
+        </div>
+        <div class="big-num" id="goalRealUsdDisplay">$0.00</div>
+        <div class="bs-sub" id="goalBankBsDisplay">En banco: Bs. 0,00</div>
+        <div class="inf-note" id="goalInflationNote">Sin aportes registrados aún.</div>
+        <div class="progress-wrap"><div class="progress-bar" id="goalBar" style="width:0%"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted);">
+          <span id="goalPercent">0% completado</span>
+          <span id="goalTargetDisplay">Meta: $1,200.00</span>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <input type="text" id="goalMoveAmt" inputmode="decimal" placeholder="Monto ($ a tasa hoy)" />
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-green" onclick="moveGoal(1)">+ Sumar</button>
+            <button class="btn btn-rose" onclick="moveGoal(-1)">- Restar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📊 ¿Dónde está tu dinero? (Valor hoy)</span></div>
+        <div class="chart-wrap">
+          <canvas id="planChart" class="donut" width="300" height="300"></canvas>
+          <div class="legend" id="planLegend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Historial Plan de Año</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="clearGoalHistory()">Limpiar</button>
+        </div>
+        <div id="goalHistory"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ Cierres de Semana</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="clearClosedWeeks()">Limpiar</button>
+        </div>
+        <div id="closedWeeksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💾 Respaldo y Seguridad</span></div>
+        <p class="muted" style="margin-bottom:10px;">Guarda una copia de tus datos por si cambias de teléfono o limpias el navegador.</p>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="exportBackup()">📄 Descargar PDF</button>
+          <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+        <div style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" style="width:100%;" onclick="copyBackupText()">📋 Copiar respaldo JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRABAJO -->
+    <section id="tab-trabajo" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🛠️ Ganancias de la Semana</span>
+          <span class="badge badge-green" id="jobCountBadge">0 trabajos</span>
+        </div>
+        <div class="big-num" id="jobTotalBsDisplay">Bs. 0,00</div>
+        <div class="bs-sub" id="jobTotalUsdNominal">$0.00 valor hoy</div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="stat-box">
+            <div class="label">Cobrado (en banco)</div>
+            <div class="val" style="color:var(--green);" id="jobPaidBsDisplay">Bs. 0,00</div>
+            <div class="sub" id="jobPaidUsdDisplay">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Pendiente por cobrar</div>
+            <div class="val" style="color:var(--amber);" id="jobPendingBsDisplay">Bs. 0,00</div>
+            <div class="sub" id="jobPendingUsdDisplay">$0.00</div>
+          </div>
+        </div>
+        <div class="inf-note" id="jobInflationNote">Cada trabajo guarda su monto real en Bs. según la tasa del día en que lo hiciste.</div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="sendJobsToWeek()">Enviar cobrado a Semana</button>
+          <button class="btn btn-danger-outline btn-sm" onclick="clearJobs()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📆 Día, fecha y tarifas</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge badge-blue" id="selectedDayTotalBadge">Bs. 0,00</span>
+            <button class="btn btn-outline btn-sm" onclick="editQuickRates()">⚙ Tarifas</button>
+          </div>
+        </div>
+
+        <div class="day-pills" id="dayPills"></div>
+
+        <div class="form-row">
+          <label class="field-label" id="jobDateLabel">Fecha del día seleccionado</label>
+          <input type="date" id="jobDateInput" />
+        </div>
+
+        <div class="quick-grid" id="quickRatesGrid"></div>
+
+        <div id="quickRatesEditorBox" style="display:none; background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px;">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:8px;">Editar tarifas base ($)</div>
+          <div class="grid-3" id="quickRatesEditor"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div class="grid-3 form-row">
+            <div>
+              <label class="field-label">Monto</label>
+              <input type="text" id="extraAmt" inputmode="decimal" placeholder="10,50" />
+            </div>
+            <div>
+              <label class="field-label">Moneda</label>
+              <select id="extraCurrency">
+                <option value="USD">USD ($)</option>
+                <option value="BS">Bolívares</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Estado</label>
+              <select id="extraStatus">
+                <option value="pending" selected>Pendiente</option>
+                <option value="paid">Cobrado</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="field-label">Descripción / Comentario</label>
+            <input type="text" id="extraDesc" placeholder="Ej: Configuración MikroTik" />
+          </div>
+          <button class="btn btn-amber" onclick="addExtraJob()">+ Agregar trabajo extra</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="jobListTitle">Trabajos del día</span>
+          <button class="btn btn-outline btn-sm" id="toggleAllJobsBtn" onclick="toggleAllJobs()">Ver todos</button>
+        </div>
+        <div id="jobList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SEMANA -->
+    <section id="tab-semana" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Pago de la semana (variable)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-violet btn-sm" onclick="closeCurrentWeek()">Cerrar semana</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="resetWeeklyPay()">En $0</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field-label">¿Cuánto cobraste esta semana en $?</label>
+          <input type="text" id="weeklyPay" inputmode="decimal" placeholder="0,00" style="font-size:1.3rem; font-weight:800; color:var(--green);" />
+          <div class="bs-sub" id="weeklyPayBs">Bs. 0,00</div>
+        </div>
+        <div class="chart-wrap" style="margin-top:12px;">
+          <canvas id="weekChart" class="donut" width="300" height="300"></canvas>
+          <div class="legend" id="weekLegend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Repartición automática</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="muted" id="pctSumLabel">Total: 100%</span>
+            <button class="btn btn-outline btn-sm" onclick="normalizeSplitsTo100()">Ajustar a 100%</button>
+          </div>
+        </div>
+        <div id="splitRows"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-outline" onclick="sendWeekToFund('rent')">→ Alquiler</button>
+          <button class="btn btn-green" onclick="sendWeekToGoal()">→ Meta Ahorro</button>
+          <button class="btn btn-outline" onclick="sendWeekToFund('week')">→ Fondo Semana</button>
+          <button class="btn btn-outline" onclick="sendWeekToFund('emergency')">→ Emergencia</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏠 Fondo de Alquiler (Valor Real hoy)</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="resetFund('rent')">Reiniciar a $0</button>
+        </div>
+        <div class="big-num" id="rentRealUsdDisplay">$0.00</div>
+        <div class="bs-sub" id="rentBankBsDisplay">En banco: Bs. 0,00</div>
+        <div class="inf-note" id="rentInflationNote">Sin aportes de alquiler aún.</div>
+        <div class="grid-2" style="margin-top:12px;">
+          <input type="text" id="rentMoveAmt" inputmode="decimal" placeholder="Monto ($ a tasa hoy)" />
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-green" onclick="moveFund('rent', 1)">+ Sumar</button>
+            <button class="btn btn-rose" onclick="moveFund('rent', -1)">- Pagar</button>
+          </div>
+        </div>
+        <div style="margin-top:14px; border-top:1px solid rgba(51,65,85,0.5); padding-top:10px;">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Historial de Alquiler</div>
+          <div id="rentHistory"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🧾 Fondo para la Semana</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="resetFund('week')">Reiniciar a $0</button>
+        </div>
+        <div class="big-num" id="weekFundRealUsdDisplay">$0.00</div>
+        <div class="bs-sub" id="weekFundBankBsDisplay">En banco: Bs. 0,00</div>
+        <div class="inf-note" id="weekFundInflationNote">Sin aportes aún.</div>
+        <div class="grid-2" style="margin-top:12px;">
+          <input type="text" id="weekFundMoveAmt" inputmode="decimal" placeholder="Monto ($ a tasa hoy)" />
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-green" onclick="moveFund('week', 1)">+ Sumar</button>
+            <button class="btn btn-rose" onclick="moveFund('week', -1)">- Usar</button>
+          </div>
+        </div>
+        <div style="margin-top:14px; border-top:1px solid rgba(51,65,85,0.5); padding-top:10px;">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Historial Fondo Semana</div>
+          <div id="weekFundHistory"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛟 Fondo de Emergencia</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="resetFund('emergency')">Reiniciar a $0</button>
+        </div>
+        <div class="big-num" id="emergencyRealUsdDisplay">$0.00</div>
+        <div class="bs-sub" id="emergencyBankBsDisplay">En banco: Bs. 0,00</div>
+        <div class="inf-note" id="emergencyInflationNote">Sin aportes aún.</div>
+        <div class="grid-2" style="margin-top:12px;">
+          <input type="text" id="emergencyMoveAmt" inputmode="decimal" placeholder="Monto ($ a tasa hoy)" />
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-green" onclick="moveFund('emergency', 1)">+ Sumar</button>
+            <button class="btn btn-rose" onclick="moveFund('emergency', -1)">- Usar</button>
+          </div>
+        </div>
+        <div style="margin-top:14px; border-top:1px solid rgba(51,65,85,0.5); padding-top:10px;">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Historial de Emergencia</div>
+          <div id="emergencyHistory"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DEUDAS -->
+    <section id="tab-deudas" class="tab-pane">
+      <div class="card">
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="label">Lo que debo</div>
+            <div class="val" style="color:var(--rose);" id="oweTotalDisplay">$0.00</div>
+            <div class="sub" id="oweTotalBs">Bs. 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Me deben</div>
+            <div class="val" style="color:var(--green);" id="owedTotalDisplay">$0.00</div>
+            <div class="sub" id="owedTotalBs">Bs. 0,00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Nueva deuda</span></div>
+        <div class="grid-3 form-row">
+          <div>
+            <label class="field-label">Tipo</label>
+            <select id="debtType">
+              <option value="owe">Yo debo</option>
+              <option value="owed">Me deben</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Monto</label>
+            <input type="text" id="debtAmt" inputmode="decimal" placeholder="0,00" />
+          </div>
+          <div>
+            <label class="field-label">Moneda</label>
+            <select id="debtCurrency">
+              <option value="USD">USD ($)</option>
+              <option value="BS">Bolívares</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field-label">Persona / Concepto</label>
+          <input type="text" id="debtName" placeholder="Ej: Repuesto, préstamo a Juan..." />
+        </div>
+        <button class="btn btn-primary" onclick="addDebt()">+ Registrar deuda</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Lista de deudas</span>
+          <button class="btn btn-danger-outline btn-sm" onclick="clearDebts()">Limpiar</button>
+        </div>
+        <div id="debtList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="plan" onclick="switchTab('plan')">
+      <span class="ico">🎯</span>
+      <span>Plan Año</span>
+    </button>
+    <button class="nav-btn" data-tab="trabajo" onclick="switchTab('trabajo')">
+      <span class="ico">🛠️</span>
+      <span>Trabajo</span>
+    </button>
+    <button class="nav-btn" data-tab="semana" onclick="switchTab('semana')">
+      <span class="ico">📅</span>
+      <span>Semana</span>
+    </button>
+    <button class="nav-btn" data-tab="deudas" onclick="switchTab('deudas')">
+      <span class="ico">💳</span>
+      <span>Deudas</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast">Guardado</div>
+
+  <script>
+    const STORAGE_KEY = 'mis_finanzas_v4';
+    const PREV_KEYS = ['mis_finanzas_v3', 'mis_finanzas_v2'];
+    const WORK_DAYS = ['Sábado', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+    function getTodayISO() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function detectCurrentWorkDay() {
+      const map = { 6: 'Sábado', 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes' };
+      return map[new Date().getDay()] || 'Sábado';
+    }
+
+    function getDayNameFromDate(d = new Date()) {
+      const map = { 6: 'Sábado', 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes' };
+      return map[d.getDay()] || 'Sábado';
+    }
+
+    function getAutoDatesForWeek(refDate = new Date()) {
+      const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const dow = base.getDay();
+      // Semana laboral: Sábado (6) -> Lunes (1) -> Martes (2) -> Miércoles (3) -> Jueves (4) -> Viernes (5)
+      // Si es domingo (0), tomamos el sábado inmediato anterior (-1 día)
+      const offsetFromSaturday = dow === 6 ? 0 : (dow === 0 ? 1 : dow + 1);
+      const saturday = new Date(base);
+      saturday.setDate(base.getDate() - offsetFromSaturday);
+
+      const pad = n => String(n).padStart(2, '0');
+      const toISO = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+
+      // Sábado = +0, Lunes = +2, Martes = +3, Miércoles = +4, Jueves = +5, Viernes = +6
+      const dayOffsets = {
+        'Sábado': 0,
+        'Lunes': 2,
+        'Martes': 3,
+        'Miércoles': 4,
+        'Jueves': 5,
+        'Viernes': 6
+      };
+
+      const result = {};
+      WORK_DAYS.forEach(day => {
+        const dt = new Date(saturday);
+        dt.setDate(saturday.getDate() + (dayOffsets[day] ?? 0));
+        result[day] = toISO(dt);
+      });
+      return result;
+    }
+
+    function syncDayAuto(forceDay = false) {
+      const now = new Date();
+      const todayDay = getDayNameFromDate(now);
+      const weekDates = getAutoDatesForWeek(now);
+      state.dayDates = { ...state.dayDates, ...weekDates };
+      if (forceDay || !WORK_DAYS.includes(state.selectedDay)) {
+        state.selectedDay = todayDay;
+      }
+      state.lastAutoDayCheck = getTodayISO();
+    }
+
+
+    function parseDecimal(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      const cleaned = String(raw).trim().replace(',', '.');
+      if (cleaned === '' || cleaned === '.') return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function formatDateES(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    const defaultSplits = [
+      { key: 'mercado', name: 'Mercado', pct: 30, color: '#38bdf8' },
+      { key: 'personal', name: 'Gasto personal', pct: 15, color: '#f59e0b' },
+      { key: 'alquiler', name: 'Alquiler', pct: 20, color: '#8b5cf6' },
+      { key: 'fondo_semana', name: 'Fondo para la semana', pct: 15, color: '#06b6d4' },
+      { key: 'emergencia', name: 'Fondo de emergencia', pct: 10, color: '#f43f5e' },
+      { key: 'ahorro', name: 'Ahorro', pct: 10, color: '#10b981' }
+    ];
+
+    const defaultQuickRates = [
+      { key: 'inst', label: 'Instalación', title: 'Instalación', price: 5.00 },
+      { key: 'onu', label: 'Instalación solo ONU', title: 'Solo ONU', price: 2.50 },
+      { key: 'reclamo', label: 'Reclamo', title: 'Reclamo', price: 2.50 }
+    ];
+
+    const defaultState = {
+      rate: 50,
+      lastAutoRateDate: '',
+      motoGoal: 1200,
+      motoSavedUsd: 0,
+      motoBankBs: 0,
+      motoHistory: [],
+      rentFundUsd: 0,
+      rentBankBs: 0,
+      rentHistory: [],
+      weekFundUsd: 0,
+      weekFundBankBs: 0,
+      weekFundHistory: [],
+      emergencyUsd: 0,
+      emergencyBankBs: 0,
+      emergencyHistory: [],
+      quickRates: defaultQuickRates,
+      jobs: [],
+      dayDates: { 'Sábado': '', 'Lunes': '', 'Martes': '', 'Miércoles': '', 'Jueves': '', 'Viernes': '' },
+      selectedDay: detectCurrentWorkDay(),
+      showAllJobs: false,
+      weeklyPay: 0,
+      closedWeeks: [],
+      splits: defaultSplits,
+      debts: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of PREV_KEYS) {
+            const candidate = localStorage.getItem(k);
+            if (candidate) { raw = candidate; break; }
+          }
+        }
+        if (!raw) {
+          const fresh = JSON.parse(JSON.stringify(defaultState));
+          fresh.dayDates[fresh.selectedDay] = getTodayISO();
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        const rateNum = Number(parsed.rate) || 50;
+
+        const merged = {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          rate: rateNum,
+          motoBankBs: typeof parsed.motoBankBs === 'number' ? parsed.motoBankBs : Number(((parsed.motoSaved || 0) * rateNum).toFixed(2)),
+          motoSavedUsd: typeof parsed.motoSavedUsd === 'number' ? parsed.motoSavedUsd : Number(parsed.motoSaved || 0),
+          rentBankBs: typeof parsed.rentBankBs === 'number' ? parsed.rentBankBs : Number(((parsed.rentFund || 0) * rateNum).toFixed(2)),
+          rentFundUsd: typeof parsed.rentFundUsd === 'number' ? parsed.rentFundUsd : Number(parsed.rentFund || 0),
+          weekFundBankBs: Number(parsed.weekFundBankBs || 0),
+          weekFundUsd: Number(parsed.weekFundUsd || 0),
+          emergencyBankBs: Number(parsed.emergencyBankBs || 0),
+          emergencyUsd: Number(parsed.emergencyUsd || 0),
+          weekFundHistory: Array.isArray(parsed.weekFundHistory) ? parsed.weekFundHistory : [],
+          emergencyHistory: Array.isArray(parsed.emergencyHistory) ? parsed.emergencyHistory : [],
+          closedWeeks: Array.isArray(parsed.closedWeeks) ? parsed.closedWeeks : [],
+          quickRates: Array.isArray(parsed.quickRates) && parsed.quickRates.length === 3 ? parsed.quickRates : JSON.parse(JSON.stringify(defaultQuickRates))
+        };
+
+        merged.dayDates = { ...defaultState.dayDates, ...(parsed.dayDates || {}) };
+        merged.rentHistory = Array.isArray(merged.rentHistory) ? merged.rentHistory : [];
+        merged.motoHistory = Array.isArray(merged.motoHistory) ? merged.motoHistory : [];
+
+        if (!Array.isArray(merged.splits)) {
+          merged.splits = JSON.parse(JSON.stringify(defaultSplits));
+        } else {
+          const existingKeys = merged.splits.map(s => s.key);
+          let addedNewFund = false;
+          defaultSplits.forEach(def => {
+            if (!existingKeys.includes(def.key)) {
+              merged.splits.push({ ...def });
+              if (def.key === 'fondo_semana' || def.key === 'emergencia') addedNewFund = true;
+            }
+          });
+          const fs = merged.splits.find(s => s.key === 'fondo_semana');
+          const em = merged.splits.find(s => s.key === 'emergencia');
+          const sumAll = merged.splits.reduce((acc, s) => acc + Number(s.pct || 0), 0);
+          if ((addedNewFund || (fs && em && Number(fs.pct) === 0 && Number(em.pct) === 0 && sumAll === 100))) {
+            const targetFs = 15;
+            const targetEm = 10;
+            const otherSum = merged.splits
+              .filter(s => s.key !== 'fondo_semana' && s.key !== 'emergencia')
+              .reduce((acc, s) => acc + Number(s.pct || 0), 0);
+            const remainForOthers = Math.max(0, 100 - targetFs - targetEm);
+            if (otherSum > 0) {
+              let running = 0;
+              const others = merged.splits.filter(s => s.key !== 'fondo_semana' && s.key !== 'emergencia');
+              others.forEach((s, i) => {
+                if (i === others.length - 1) {
+                  s.pct = Math.max(0, Number((remainForOthers - running).toFixed(1)));
+                } else {
+                  s.pct = Number(((Number(s.pct || 0) / otherSum) * remainForOthers).toFixed(1));
+                  running += s.pct;
+                }
+              });
+            }
+            if (fs) fs.pct = targetFs;
+            if (em) em.pct = targetEm;
+          }
+        }
+
+        if (!WORK_DAYS.includes(merged.selectedDay)) merged.selectedDay = detectCurrentWorkDay();
+        merged.dayDates = { ...defaultState.dayDates, ...(parsed.dayDates || {}), ...getAutoDatesForWeek(new Date()) };
+
+        merged.jobs = (merged.jobs || []).map(j => {
+          const jRate = Number(j.rate) || rateNum;
+          const jAmt = Number(j.amount) || 0;
+          const jBs = typeof j.bs === 'number' ? j.bs : Number((jAmt * jRate).toFixed(2));
+          return {
+            ...j,
+            day: WORK_DAYS.includes(j.day) ? j.day : 'Sábado',
+            rate: jRate,
+            bs: jBs,
+            paid: typeof j.paid === 'boolean' ? j.paid : true
+          };
+        });
+
+        merged.debts = (merged.debts || []).map(d => ({
+          ...d,
+          currency: d.currency || 'USD',
+          payments: Array.isArray(d.payments) ? d.payments : []
+        }));
+
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function fetchAutoRate(manualTrigger = false) {
+      const btn = document.getElementById('syncRateBtn');
+      const statusEl = document.getElementById('rateStatusText');
+      if (btn) btn.classList.add('spinning');
+      if (statusEl) statusEl.textContent = 'Consultando tasa BCV...';
+
+      const endpoints = [
+        'https://ve.dolarapi.com/v1/dolares/oficial',
+        'https://pydolarve.org/api/v1/dollar?page=bcv&monitor=usd'
+      ];
+
+      let fetchedRate = null;
+      for (const url of endpoints) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const candidate = data?.promedio ?? data?.price ?? data?.monitors?.usd?.price ?? null;
+          const num = parseFloat(candidate);
+          if (!isNaN(num) && num > 1) {
+            fetchedRate = Number(num.toFixed(2));
+            break;
+          }
+        } catch (err) {}
+      }
+
+      if (btn) btn.classList.remove('spinning');
+
+      if (fetchedRate !== null) {
+        state.rate = fetchedRate;
+        state.lastAutoRateDate = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderAll();
+        if (manualTrigger) showToast(`Tasa BCV: Bs. ${String(fetchedRate).replace('.', ',')}`);
+      } else {
+        if (statusEl) {
+          statusEl.textContent = state.lastAutoRateDate
+            ? `Última BCV ${state.lastAutoRateDate} · Editable`
+            : 'Sin conexión · Tasa editable';
+        }
+        if (manualTrigger) showToast('Sin conexión; usa tu tasa manual');
+      }
+    }
+
+    function fmtUSD(n) {
+      return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtBS(n) {
+      return 'Bs. ' + Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function usdToBsToday(usd) { return Number(usd || 0) * Number(state.rate || 0); }
+    function bsToUsdToday(bs) { return (!state.rate || state.rate <= 0) ? 0 : Number(bs || 0) / Number(state.rate); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+      renderAll();
+    }
+
+    function drawDonut(canvasId, legendId, items) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2, r = w * 0.39;
+      ctx.clearRect(0, 0, w, h);
+
+      const total = items.reduce((s, i) => s + Math.max(0, i.value), 0);
+      let startAngle = -Math.PI / 2;
+
+      if (total <= 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 34;
+        ctx.stroke();
+      } else {
+        items.forEach(item => {
+          const val = Math.max(0, item.value);
+          if (val === 0) return;
+          const slice = (val / total) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 34;
+          ctx.stroke();
+          startAngle += slice;
+        });
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 28px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fmtUSD(total), cx, cy - 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '18px -apple-system, sans-serif';
+      ctx.fillText('Total', cx, cy + 20);
+
+      const leg = document.getElementById(legendId);
+      leg.innerHTML = items.map(item => {
+        const pct = total > 0 ? ((Math.max(0, item.value) / total) * 100).toFixed(0) : 0;
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="dot" style="background:${item.color}"></span>
+              <span>${item.label}</span>
+            </div>
+            <strong>${pct}% (${fmtUSD(item.value)})</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildInflationNote(bankBs, nominalUsd, realUsd) {
+      if (bankBs <= 0 && nominalUsd <= 0) return 'Sin aportes registrados aún.';
+      const diff = realUsd - nominalUsd;
+      const absDiff = fmtUSD(Math.abs(diff));
+      if (diff < -0.01) {
+        return `⚠️ Ajuste por tasa: ingresaste ${fmtUSD(nominalUsd)} histórico, pero en banco tienes ${fmtBS(bankBs)} (${fmtUSD(realUsd)} real hoy · ${absDiff} de margen de tasa).`;
+      }
+      if (diff > 0.01) {
+        return `✅ En banco tienes ${fmtBS(bankBs)} (${fmtUSD(realUsd)} real hoy · +${absDiff} vs ${fmtUSD(nominalUsd)} histórico).`;
+      }
+      return `✅ Cuadra exacto: ${fmtBS(bankBs)} en banco (${fmtUSD(realUsd)} hoy).`;
+    }
+
+    function buildMinimalPdf(lines) {
+      const esc = s => String(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)').replace(/[^\x20-\x7E]/g, c => {
+        const map = { 'á':'a','é':'e','í':'i','ó':'o','ú':'u','Á':'A','É':'E','Í':'I','Ó':'O','Ú':'U','ñ':'n','Ñ':'N','¿':'','¡':'','·':'-','—':'-' };
+        return map[c] !== undefined ? map[c] : ' ';
+      });
+
+      const pageLines = [];
+      let current = [];
+      lines.forEach(line => {
+        if (line === '__PAGE_BREAK__') {
+          pageLines.push(current);
+          current = [];
+        } else {
+          current.push(line);
+          if (current.length >= 42) {
+            pageLines.push(current);
+            current = [];
+          }
+        }
+      });
+      if (current.length) pageLines.push(current);
+      if (!pageLines.length) pageLines.push(['NovaNet · Mis Finanzas - Respaldo']);
+
+      const objects = [];
+      const addObj = body => {
+        const id = objects.length + 1;
+        objects.push({ id, body });
+        return id;
+      };
+
+      const catalogId = addObj('');
+      const pagesId = addObj('');
+      const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+      const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+
+      const pageIds = pageLines.map(plines => {
+        const contentId = addObj('');
+        let streamOps = [
+          'q',
+          '0.043 0.098 0.212 rg',
+          '40 724 532 42 re f',
+          '0.220 0.741 0.973 RG',
+          '1.5 w',
+          '40 724 532 42 re S',
+          '40 724 6 42 re',
+          '0.220 0.741 0.973 rg',
+          '40 724 6 42 re f',
+          'BT',
+          '/F1 15 Tf 1 1 1 rg 56 740 Td (NovaNet) Tj',
+          '/F1 15 Tf 0.220 0.741 0.973 rg 62 0 Td (Finanzas) Tj',
+          '/F2 9 Tf 0.72 0.80 0.90 rg 95 2 Td (Reporte y Respaldo) Tj',
+          'ET',
+          'Q'
+        ];
+
+        let y = 702;
+        plines.forEach((raw, idx) => {
+          const isHeader = raw.startsWith('=== ');
+          const isSub = raw.startsWith('--- ');
+          const clean = raw.replace(/^===\s*|\s*===$/g, '').replace(/^---\s*|\s*---$/g, '');
+          streamOps.push('BT');
+          if (idx === 0) {
+            streamOps.push(`/F1 12 Tf 0.06 0.09 0.16 rg 40 ${y} Td (${esc(clean)}) Tj`);
+            y -= 20;
+          } else if (isHeader) {
+            y -= 8;
+            streamOps.push(`/F1 10.5 Tf 0.01 0.52 0.78 rg 40 ${y} Td (${esc(clean)}) Tj`);
+            y -= 15;
+          } else if (isSub) {
+            streamOps.push(`/F1 9.5 Tf 0.15 0.20 0.28 rg 48 ${y} Td (${esc(clean)}) Tj`);
+            y -= 14;
+          } else {
+            streamOps.push(`/F2 9 Tf 0.12 0.16 0.22 rg 48 ${y} Td (${esc(clean)}) Tj`);
+            y -= 13;
+          }
+          streamOps.push('ET');
+        });
+
+        const streamStr = streamOps.join('\n');
+        objects[contentId - 1].body = `<< /Length ${streamStr.length} >>\nstream\n${streamStr}\nendstream`;
+        const pId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${fontBoldId} 0 R /F2 ${fontRegId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        return pId;
+      });
+
+      objects[pagesId - 1].body = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+      objects[catalogId - 1].body = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach(o => {
+        offsets.push(pdf.length);
+        pdf += `${o.id} 0 obj\n${o.body}\nendobj\n`;
+      });
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i <= objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function exportBackup() {
+      const rate = Number(state.rate) || 0;
+      const goalReal = bsToUsdToday(state.motoBankBs);
+      const rentReal = bsToUsdToday(state.rentBankBs);
+      const weekFundReal = bsToUsdToday(state.weekFundBankBs);
+      const emergReal = bsToUsdToday(state.emergencyBankBs);
+      const jobsPaidBs = state.jobs.filter(j => j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      const jobsPendingBs = state.jobs.filter(j => !j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+
+      const lines = [
+        `NovaNet · Mis Finanzas - Respaldo (${getTodayISO()})`,
+        `Tasa de cambio activa: Bs. ${String(rate).replace('.', ',')} por USD${state.lastAutoRateDate ? ' (BCV ' + state.lastAutoRateDate + ')' : ''}`,
+        '=== PLAN DE AHORRO Y FONDOS ===',
+        `Meta de Ahorro: ${fmtUSD(goalReal)} real hoy / ${fmtBS(state.motoBankBs)} en banco (Meta: ${fmtUSD(state.motoGoal)})`,
+        `Alquiler: ${fmtUSD(rentReal)} real hoy / ${fmtBS(state.rentBankBs)} en banco`,
+        `Fondo para la semana: ${fmtUSD(weekFundReal)} real hoy / ${fmtBS(state.weekFundBankBs)} en banco`,
+        `Fondo de emergencia: ${fmtUSD(emergReal)} real hoy / ${fmtBS(state.emergencyBankBs)} en banco`,
+        '=== SEMANA Y REPARTICION ===',
+        `Pago semanal variable: ${fmtUSD(state.weeklyPay)} (${fmtBS(usdToBsToday(state.weeklyPay))})`
+      ];
+
+      state.splits.forEach(s => {
+        const amt = getSplitAmount(s.key);
+        lines.push(`- ${s.name}: ${s.pct}% -> ${fmtUSD(amt)} (${fmtBS(usdToBsToday(amt))})`);
+      });
+
+      lines.push('=== TRABAJOS ===');
+      lines.push(`Cobrado: ${fmtBS(jobsPaidBs)} | Pendiente: ${fmtBS(jobsPendingBs)}`);
+      state.jobs.slice(0, 20).forEach(j => {
+        lines.push(`- [${j.paid ? 'Cobrado' : 'Pendiente'}] ${j.day} (${j.date}) ${j.type}: ${fmtBS(j.bs)} (${fmtUSD(j.amount)}) ${j.comment || ''}`);
+      });
+
+      lines.push('=== DEUDAS ===');
+      if (!state.debts.length) {
+        lines.push('- Sin deudas registradas');
+      } else {
+        state.debts.forEach(d => {
+          const rem = Math.max(0, d.total - d.paid);
+          lines.push(`- [${d.type === 'owe' ? 'Yo debo' : 'Me deben'}] ${d.name}: resta ${fmtUSD(rem)} de ${fmtUSD(d.total)}`);
+        });
+      }
+
+      if (state.closedWeeks.length) {
+        lines.push('=== CIERRES DE SEMANA ===');
+        state.closedWeeks.slice(0, 10).forEach(w => {
+          lines.push(`- Cierre ${w.date}: pago ${fmtUSD(w.weeklyPayUsd)}, trabajos cobrados ${fmtBS(w.jobsPaidBs)} (${w.jobCount} trab.)`);
+        });
+      }
+
+      const blob = buildMinimalPdf(lines);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `novanet_finanzas_respaldo_${getTodayISO()}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo NovaNet descargado en PDF');
+    }
+
+    function copyBackupText() {
+      const txt = JSON.stringify(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Respaldo copiado al portapapeles'));
+      } else {
+        prompt('Copia este respaldo:', txt);
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || typeof data !== 'object') throw new Error('inválido');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          state = loadState();
+          saveState();
+          renderAll();
+          showToast('Respaldo restaurado');
+        } catch (err) {
+          showToast('Archivo JSON no válido');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function editGoalTarget() {
+      const val = prompt('Nueva meta de ahorro ($):', state.motoGoal);
+      if (val === null) return;
+      const num = parseDecimal(val);
+      if (isNaN(num) || num <= 0) return;
+      state.motoGoal = num;
+      saveState();
+      renderAll();
+      showToast('Meta actualizada');
+    }
+
+    function moveGoal(sign) {
+      const input = document.getElementById('goalMoveAmt');
+      const amtUsd = parseDecimal(input.value);
+      if (isNaN(amtUsd) || amtUsd <= 0) return showToast('Ingresa un monto válido');
+      const currentRate = Number(state.rate) || 1;
+      const amtBs = Number((amtUsd * currentRate).toFixed(2));
+
+      if (sign > 0) {
+        state.motoBankBs = Number((state.motoBankBs + amtBs).toFixed(2));
+        state.motoSavedUsd = Number((state.motoSavedUsd + amtUsd).toFixed(2));
+      } else {
+        const realUsd = bsToUsdToday(state.motoBankBs);
+        const ratio = realUsd > 0 ? Math.min(1, amtUsd / realUsd) : 1;
+        state.motoBankBs = Math.max(0, Number((state.motoBankBs - amtBs).toFixed(2)));
+        state.motoSavedUsd = Math.max(0, Number((state.motoSavedUsd - state.motoSavedUsd * ratio).toFixed(2)));
+      }
+
+      state.motoHistory.unshift({
+        id: Date.now(),
+        type: sign > 0 ? 'Aporte' : 'Retiro',
+        amtUsd: sign * amtUsd,
+        amtBs: sign * amtBs,
+        rate: currentRate,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast(sign > 0 ? `Sumado ${fmtBS(amtBs)} a Meta` : `Restado ${fmtBS(amtBs)} de Meta`);
+    }
+
+    function deleteGoalHistory(id) {
+      const item = state.motoHistory.find(h => h.id === id);
+      if (!item) return;
+      state.motoBankBs = Math.max(0, Number((state.motoBankBs - (item.amtBs || 0)).toFixed(2)));
+      state.motoSavedUsd = Math.max(0, Number((state.motoSavedUsd - (item.amtUsd || 0)).toFixed(2)));
+      state.motoHistory = state.motoHistory.filter(h => h.id !== id);
+      saveState();
+      renderAll();
+      showToast('Movimiento eliminado');
+    }
+
+    function resetGoalSaved() {
+      if (state.motoBankBs <= 0 && !state.motoHistory.length) return showToast('Ya está en $0');
+      if (!confirm('¿Poner el ahorro de la meta en $0.00 / Bs. 0,00 y borrar su historial?')) return;
+      state.motoBankBs = 0;
+      state.motoSavedUsd = 0;
+      state.motoHistory = [];
+      saveState();
+      renderAll();
+      showToast('Meta reiniciada a $0');
+    }
+
+    function clearGoalHistory() {
+      if (!state.motoHistory.length) return;
+      if (!confirm('¿Limpiar solo el historial de movimientos (sin borrar tu saldo en banco)?')) return;
+      state.motoHistory = [];
+      saveState();
+      renderAll();
+      showToast('Historial limpiado');
+    }
+
+    const FUND_MAP = {
+      rent: { usdKey: 'rentFundUsd', bsKey: 'rentBankBs', histKey: 'rentHistory', splitKey: 'alquiler', label: 'Alquiler', inputId: 'rentMoveAmt', outLabel: 'Pago de alquiler' },
+      week: { usdKey: 'weekFundUsd', bsKey: 'weekFundBankBs', histKey: 'weekFundHistory', splitKey: 'fondo_semana', label: 'Fondo Semana', inputId: 'weekFundMoveAmt', outLabel: 'Gasto semanal' },
+      emergency: { usdKey: 'emergencyUsd', bsKey: 'emergencyBankBs', histKey: 'emergencyHistory', splitKey: 'emergencia', label: 'Emergencia', inputId: 'emergencyMoveAmt', outLabel: 'Uso de emergencia' }
+    };
+
+    function sendWeekToFund(fundId) {
+      const cfg = FUND_MAP[fundId];
+      const amtUsd = getSplitAmount(cfg.splitKey);
+      if (amtUsd <= 0) return showToast(`El monto de ${cfg.label} es $0`);
+      const currentRate = Number(state.rate) || 0;
+      const amtBs = Number((amtUsd * currentRate).toFixed(2));
+
+      state[cfg.bsKey] = Number((state[cfg.bsKey] + amtBs).toFixed(2));
+      state[cfg.usdKey] = Number((state[cfg.usdKey] + amtUsd).toFixed(2));
+      state[cfg.histKey].unshift({
+        id: Date.now(),
+        type: `Desde Semana (${cfg.label})`,
+        amtUsd: Number(amtUsd.toFixed(2)),
+        amtBs,
+        rate: currentRate,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      saveState();
+      renderAll();
+      showToast(`Guardado ${fmtBS(amtBs)} en ${cfg.label}`);
+    }
+
+    function moveFund(fundId, sign) {
+      const cfg = FUND_MAP[fundId];
+      const input = document.getElementById(cfg.inputId);
+      const amtUsd = parseDecimal(input.value);
+      if (isNaN(amtUsd) || amtUsd <= 0) return showToast('Ingresa un monto válido');
+      const currentRate = Number(state.rate) || 1;
+      const amtBs = Number((amtUsd * currentRate).toFixed(2));
+
+      if (sign > 0) {
+        state[cfg.bsKey] = Number((state[cfg.bsKey] + amtBs).toFixed(2));
+        state[cfg.usdKey] = Number((state[cfg.usdKey] + amtUsd).toFixed(2));
+      } else {
+        const realUsd = bsToUsdToday(state[cfg.bsKey]);
+        const ratio = realUsd > 0 ? Math.min(1, amtUsd / realUsd) : 1;
+        state[cfg.bsKey] = Math.max(0, Number((state[cfg.bsKey] - amtBs).toFixed(2)));
+        state[cfg.usdKey] = Math.max(0, Number((state[cfg.usdKey] - state[cfg.usdKey] * ratio).toFixed(2)));
+      }
+
+      state[cfg.histKey].unshift({
+        id: Date.now(),
+        type: sign > 0 ? 'Aporte' : cfg.outLabel,
+        amtUsd: sign * amtUsd,
+        amtBs: sign * amtBs,
+        rate: currentRate,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast(sign > 0 ? `Sumado ${fmtBS(amtBs)} a ${cfg.label}` : `Descontado de ${cfg.label}`);
+    }
+
+    function deleteFundHistory(fundId, id) {
+      const cfg = FUND_MAP[fundId];
+      const item = state[cfg.histKey].find(h => h.id === id);
+      if (!item) return;
+      state[cfg.bsKey] = Math.max(0, Number((state[cfg.bsKey] - (item.amtBs || 0)).toFixed(2)));
+      state[cfg.usdKey] = Math.max(0, Number((state[cfg.usdKey] - (item.amtUsd || 0)).toFixed(2)));
+      state[cfg.histKey] = state[cfg.histKey].filter(h => h.id !== id);
+      saveState();
+      renderAll();
+      showToast('Movimiento eliminado');
+    }
+
+    function resetFund(fundId) {
+      const cfg = FUND_MAP[fundId];
+      if (state[cfg.bsKey] <= 0 && !state[cfg.histKey].length) return showToast('Ya está en $0');
+      if (!confirm(`¿Reiniciar ${cfg.label} a $0.00 / Bs. 0,00 y borrar su historial?`)) return;
+      state[cfg.bsKey] = 0;
+      state[cfg.usdKey] = 0;
+      state[cfg.histKey] = [];
+      saveState();
+      renderAll();
+      showToast(`${cfg.label} reiniciado a $0`);
+    }
+
+    function closeCurrentWeek() {
+      const jobsPaidBs = state.jobs.filter(j => j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      const jobsPendingBs = state.jobs.filter(j => !j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      if (state.weeklyPay <= 0 && state.jobs.length === 0) {
+        return showToast('No hay datos semanales para cerrar');
+      }
+      if (!confirm('¿Cerrar esta semana? Se guardará el resumen en "Cierres de Semana" y se limpiará el pago semanal y los trabajos ya cobrados.')) return;
+      state.closedWeeks.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('es-VE'),
+        rate: Number(state.rate || 0),
+        weeklyPayUsd: Number(state.weeklyPay || 0),
+        jobsPaidBs,
+        jobsPendingBs,
+        jobCount: state.jobs.filter(j => j.paid).length
+      });
+      state.weeklyPay = 0;
+      state.jobs = state.jobs.filter(j => !j.paid);
+      saveState();
+      renderAll();
+      showToast('Semana cerrada y archivada');
+    }
+
+    function deleteClosedWeek(id) {
+      state.closedWeeks = state.closedWeeks.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function clearClosedWeeks() {
+      if (!state.closedWeeks.length) return;
+      if (!confirm('¿Borrar todos los cierres de semana guardados?')) return;
+      state.closedWeeks = [];
+      saveState();
+      renderAll();
+      showToast('Cierres limpiados');
+    }
+
+    function editQuickRates() {
+      const box = document.getElementById('quickRatesEditorBox');
+      if (!box) return;
+      const isHidden = box.style.display === 'none';
+      box.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) renderAll();
+    }
+
+    function saveInlineRate(key, rawVal) {
+      const qr = state.quickRates.find(x => x.key === key);
+      if (!qr) return;
+      const val = parseDecimal(rawVal);
+      if (isNaN(val) || val <= 0) {
+        showToast('Ingresa un precio mayor a 0');
+        renderAll();
+        return;
+      }
+      qr.price = Number(val.toFixed(2));
+      saveState();
+      renderAll();
+      showToast(`${qr.label}: $${qr.price.toFixed(2)}`);
+    }
+
+    function selectDay(day) {
+      state.selectedDay = day;
+      if (!state.dayDates[day]) state.dayDates[day] = getTodayISO();
+      state.showAllJobs = false;
+      saveState();
+      renderAll();
+    }
+
+    function toggleAllJobs() {
+      state.showAllJobs = !state.showAllJobs;
+      renderAll();
+    }
+
+    function addJob(type, amountUsd, comment = '', paid = false, customBs = null) {
+      const day = state.selectedDay;
+      const isoDate = document.getElementById('jobDateInput').value || state.dayDates[day] || getTodayISO();
+      state.dayDates[day] = isoDate;
+      const currentRate = Number(state.rate) || 0;
+      const bsEarned = customBs !== null ? Number(customBs.toFixed(2)) : Number((Number(amountUsd) * currentRate).toFixed(2));
+
+      state.jobs.unshift({
+        id: Date.now() + Math.random(),
+        day,
+        type,
+        amount: Number(amountUsd),
+        rate: currentRate,
+        bs: bsEarned,
+        paid,
+        comment,
+        date: formatDateES(isoDate)
+      });
+      saveState();
+      renderAll();
+      showToast(`+${fmtBS(bsEarned)} en ${day}`);
+    }
+
+    function addExtraJob() {
+      const rawAmt = parseDecimal(document.getElementById('extraAmt').value);
+      const currency = document.getElementById('extraCurrency').value;
+      const paid = document.getElementById('extraStatus').value === 'paid';
+      const desc = document.getElementById('extraDesc').value.trim();
+      if (isNaN(rawAmt) || rawAmt <= 0) return showToast('Ingresa un monto válido');
+
+      if (currency === 'BS') {
+        const usdEq = bsToUsdToday(rawAmt);
+        addJob('Trabajo extra', Number(usdEq.toFixed(2)), desc || 'Pago en Bs.', paid, rawAmt);
+      } else {
+        addJob('Trabajo extra', rawAmt, desc || 'Sin comentario', paid, null);
+      }
+      document.getElementById('extraAmt').value = '';
+      document.getElementById('extraDesc').value = '';
+    }
+
+    function toggleJobPaid(id) {
+      const j = state.jobs.find(x => x.id === id);
+      if (!j) return;
+      j.paid = !j.paid;
+      saveState();
+      renderAll();
+      showToast(j.paid ? 'Marcado como cobrado' : 'Marcado como pendiente');
+    }
+
+    function deleteJob(id) {
+      state.jobs = state.jobs.filter(j => j.id !== id);
+      saveState();
+      renderAll();
+      showToast('Trabajo eliminado');
+    }
+
+    function clearJobs() {
+      if (!state.jobs.length) return;
+      if (!confirm('¿Limpiar toda la lista de trabajos de la semana?')) return;
+      state.jobs = [];
+      saveState();
+      renderAll();
+      showToast('Lista de trabajos en cero');
+    }
+
+    function sendJobsToWeek() {
+      const paidBs = state.jobs.filter(j => j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      if (paidBs <= 0) return showToast('No hay trabajos cobrados para enviar');
+      const realUsd = Number(bsToUsdToday(paidBs).toFixed(2));
+      state.weeklyPay = Number((Number(state.weeklyPay || 0) + realUsd).toFixed(2));
+      saveState();
+      switchTab('semana');
+      showToast(`Enviado ${fmtBS(paidBs)} (${fmtUSD(realUsd)} cobrado) a Semana`);
+    }
+
+    function resetWeeklyPay() {
+      if (state.weeklyPay <= 0) return showToast('Ya está en $0');
+      if (!confirm('¿Poner el pago de la semana en $0.00?')) return;
+      state.weeklyPay = 0;
+      saveState();
+      renderAll();
+      showToast('Pago semanal en $0');
+    }
+
+    function updateSplitPct(key, val) {
+      const s = state.splits.find(x => x.key === key);
+      if (!s) return;
+      s.pct = Math.max(0, Math.min(100, parseDecimal(val) || 0));
+      saveState();
+      renderAll();
+    }
+
+    function normalizeSplitsTo100() {
+      const fs = state.splits.find(s => s.key === 'fondo_semana');
+      const em = state.splits.find(s => s.key === 'emergencia');
+      const sum = state.splits.reduce((s, x) => s + Number(x.pct || 0), 0);
+      if (sum === 100 && fs && em && Number(fs.pct) === 0 && Number(em.pct) === 0) {
+        const targetFs = 15;
+        const targetEm = 10;
+        const remainForOthers = 100 - targetFs - targetEm;
+        const others = state.splits.filter(s => s.key !== 'fondo_semana' && s.key !== 'emergencia');
+        const otherSum = others.reduce((acc, s) => acc + Number(s.pct || 0), 0);
+        if (otherSum > 0) {
+          let running = 0;
+          others.forEach((s, i) => {
+            if (i === others.length - 1) {
+              s.pct = Math.max(0, Number((remainForOthers - running).toFixed(1)));
+            } else {
+              s.pct = Number(((Number(s.pct || 0) / otherSum) * remainForOthers).toFixed(1));
+              running += s.pct;
+            }
+          });
+        }
+        fs.pct = targetFs;
+        em.pct = targetEm;
+        saveState();
+        renderAll();
+        return showToast('Porcentajes repartidos entre todos los fondos (100%)');
+      }
+      if (sum === 100) return showToast('Ya suma 100%');
+      if (sum <= 0) {
+        state.splits = JSON.parse(JSON.stringify(defaultSplits));
+      } else {
+        let running = 0;
+        state.splits.forEach((s, idx) => {
+          if (idx === state.splits.length - 1) {
+            s.pct = Math.max(0, Number((100 - running).toFixed(1)));
+          } else {
+            s.pct = Number(((s.pct / sum) * 100).toFixed(1));
+            running += s.pct;
+          }
+        });
+      }
+      saveState();
+      renderAll();
+      showToast('Porcentajes ajustados a 100%');
+    }
+
+    function getSplitAmount(key) {
+      const s = state.splits.find(x => x.key === key);
+      if (!s) return 0;
+      return (Number(state.weeklyPay || 0) * Number(s.pct || 0)) / 100;
+    }
+
+    function sendWeekToGoal() {
+      const amtUsd = getSplitAmount('ahorro');
+      if (amtUsd <= 0) return showToast('El monto de ahorro es $0');
+      const currentRate = Number(state.rate) || 0;
+      const amtBs = Number((amtUsd * currentRate).toFixed(2));
+
+      state.motoBankBs = Number((state.motoBankBs + amtBs).toFixed(2));
+      state.motoSavedUsd = Number((state.motoSavedUsd + amtUsd).toFixed(2));
+      state.motoHistory.unshift({
+        id: Date.now(),
+        type: 'Desde Semana (Ahorro)',
+        amtUsd: Number(amtUsd.toFixed(2)),
+        amtBs,
+        rate: currentRate,
+        date: new Date().toLocaleDateString('es-VE')
+      });
+      saveState();
+      renderAll();
+      showToast(`Guardado ${fmtBS(amtBs)} en Meta`);
+    }
+
+    function addDebt() {
+      const type = document.getElementById('debtType').value;
+      const amtRaw = parseDecimal(document.getElementById('debtAmt').value);
+      const currency = document.getElementById('debtCurrency').value;
+      const name = document.getElementById('debtName').value.trim();
+      if (!name || isNaN(amtRaw) || amtRaw <= 0) return showToast('Completa concepto y monto');
+
+      const totalUsd = currency === 'BS' ? Number(bsToUsdToday(amtRaw).toFixed(2)) : amtRaw;
+      state.debts.unshift({
+        id: Date.now(),
+        type,
+        name,
+        currency,
+        total: totalUsd,
+        totalOriginalBs: currency === 'BS' ? amtRaw : null,
+        paid: 0,
+        payments: []
+      });
+      document.getElementById('debtAmt').value = '';
+      document.getElementById('debtName').value = '';
+      saveState();
+      renderAll();
+      showToast('Deuda registrada');
+    }
+
+    function payDebt(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d) return;
+      const rem = Math.max(0, d.total - d.paid);
+      const val = prompt(`Abonar a "${d.name}" en $ (restan ${fmtUSD(rem)}):`, rem.toFixed(2));
+      if (val === null) return;
+      const amt = parseDecimal(val);
+      if (isNaN(amt) || amt <= 0) return;
+      const applied = Math.min(rem, amt);
+      d.paid = Number((d.paid + applied).toFixed(2));
+      if (!Array.isArray(d.payments)) d.payments = [];
+      d.payments.unshift({
+        date: new Date().toLocaleDateString('es-VE'),
+        amtUsd: applied,
+        amtBs: Number(usdToBsToday(applied).toFixed(2))
+      });
+      saveState();
+      renderAll();
+      showToast(`Abono de ${fmtUSD(applied)} registrado`);
+    }
+
+    function deleteDebt(id) {
+      state.debts = state.debts.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('Deuda eliminada');
+    }
+
+    function clearDebts() {
+      if (!state.debts.length) return;
+      if (!confirm('¿Eliminar todas las deudas registradas?')) return;
+      state.debts = [];
+      saveState();
+      renderAll();
+      showToast('Deudas en cero');
+    }
+
+    function renderFundCard(fundId, usdDisplayId, bsDisplayId, noteId, histId) {
+      const cfg = FUND_MAP[fundId];
+      const realUsd = bsToUsdToday(state[cfg.bsKey]);
+      document.getElementById(usdDisplayId).textContent = fmtUSD(realUsd);
+      document.getElementById(bsDisplayId).textContent = `En banco: ${fmtBS(state[cfg.bsKey])}`;
+      document.getElementById(noteId).textContent = buildInflationNote(state[cfg.bsKey], state[cfg.usdKey], realUsd);
+
+      const histEl = document.getElementById(histId);
+      if (!state[cfg.histKey].length) {
+        histEl.innerHTML = `<div class="empty-msg" style="padding:6px 0;">Sin movimientos en ${cfg.label}.</div>`;
+      } else {
+        histEl.innerHTML = state[cfg.histKey].map(h => `
+          <div class="list-item">
+            <div class="info">
+              <div class="title">${h.type}</div>
+              <div class="meta">${h.date}${h.rate ? ` · Tasa Bs. ${String(h.rate).replace('.', ',')}` : ''}</div>
+            </div>
+            <div class="amount" style="color:${(h.amtBs || 0) >= 0 ? 'var(--green)' : 'var(--rose)'}">
+              ${(h.amtBs || 0) >= 0 ? '+' : ''}${fmtBS(h.amtBs || 0)}
+              <div class="bs-sub">${(h.amtUsd || 0) >= 0 ? '+' : ''}${fmtUSD(h.amtUsd || 0)}</div>
+            </div>
+            <button class="icon-btn" onclick="deleteFundHistory('${fundId}', ${h.id})">×</button>
+          </div>
+        `).join('');
+      }
+      return realUsd;
+    }
+
+    function renderAll() {
+      const rateEl = document.getElementById('exchangeRate');
+      if (document.activeElement !== rateEl) {
+        rateEl.value = state.rate ? String(state.rate).replace('.', ',') : '';
+      }
+
+      const statusEl = document.getElementById('rateStatusText');
+      if (statusEl && state.lastAutoRateDate) {
+        statusEl.textContent = `BCV actualizado ${state.lastAutoRateDate} · Editable`;
+      }
+
+      const qrGrid = document.getElementById('quickRatesGrid');
+      qrGrid.innerHTML = state.quickRates.map(qr => `
+        <button class="quick-btn" onclick="addJob('${qr.title.replace(/'/g, "\\'")}', ${qr.price}, '', false)">
+          <div class="q-title">${qr.label}</div>
+          <div class="q-price">+${fmtUSD(qr.price)}</div>
+          <div class="q-sub">${fmtBS(usdToBsToday(qr.price))} · Pendiente</div>
+        </button>
+      `).join('') + `
+        <button class="quick-btn" onclick="document.getElementById('extraAmt').focus()">
+          <div class="q-title">Trabajo extra</div>
+          <div class="q-price" style="color:var(--amber);">Libre</div>
+          <div class="q-sub">USD o Bs. · Con nota</div>
+        </button>
+      `;
+
+      const editorBox = document.getElementById('quickRatesEditor');
+      if (editorBox && document.activeElement?.dataset?.rateKey === undefined) {
+        editorBox.innerHTML = state.quickRates.map(qr => `
+          <div>
+            <label class="field-label">${qr.label} ($)</label>
+            <input type="text" inputmode="decimal" data-rate-key="${qr.key}" value="${String(qr.price).replace('.', ',')}" onchange="saveInlineRate('${qr.key}', this.value)" />
+          </div>
+        `).join('');
+      }
+
+      const goalRealUsd = bsToUsdToday(state.motoBankBs);
+      const pctGoal = state.motoGoal > 0 ? Math.min(100, (goalRealUsd / state.motoGoal) * 100) : 0;
+      document.getElementById('goalRealUsdDisplay').textContent = fmtUSD(goalRealUsd);
+      document.getElementById('goalBankBsDisplay').textContent = `En banco: ${fmtBS(state.motoBankBs)}`;
+      document.getElementById('goalInflationNote').textContent = buildInflationNote(state.motoBankBs, state.motoSavedUsd, goalRealUsd);
+      document.getElementById('goalBar').style.width = pctGoal + '%';
+      document.getElementById('goalPercent').textContent = `${pctGoal.toFixed(1)}% completado`;
+      document.getElementById('goalTargetDisplay').textContent = `Meta: ${fmtUSD(state.motoGoal)}`;
+
+      const jobsTotalBs = state.jobs.reduce((s, j) => s + Number(j.bs || 0), 0);
+      const jobsPaidBs = state.jobs.filter(j => j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      const jobsPendingBs = state.jobs.filter(j => !j.paid).reduce((s, j) => s + Number(j.bs || 0), 0);
+      const jobsRealUsd = bsToUsdToday(jobsTotalBs);
+      const rentRealUsd = bsToUsdToday(state.rentBankBs);
+      const weekFundRealUsd = bsToUsdToday(state.weekFundBankBs);
+      const emergencyRealUsd = bsToUsdToday(state.emergencyBankBs);
+
+      drawDonut('planChart', 'planLegend', [
+        { label: 'Meta de Ahorro', value: goalRealUsd, color: '#10b981' },
+        { label: 'Alquiler', value: rentRealUsd, color: '#8b5cf6' },
+        { label: 'Fondo Semana', value: weekFundRealUsd, color: '#06b6d4' },
+        { label: 'Emergencia', value: emergencyRealUsd, color: '#f43f5e' },
+        { label: 'Pago Semana', value: Number(state.weeklyPay || 0), color: '#38bdf8' },
+        { label: 'Trabajo sin pasar', value: jobsRealUsd, color: '#f59e0b' }
+      ]);
+
+      const goalHistEl = document.getElementById('goalHistory');
+      if (!state.motoHistory.length) {
+        goalHistEl.innerHTML = '<div class="empty-msg">Sin movimientos todavía.</div>';
+      } else {
+        goalHistEl.innerHTML = state.motoHistory.map(h => `
+          <div class="list-item">
+            <div class="info">
+              <div class="title">${h.type}</div>
+              <div class="meta">${h.date}${h.rate ? ` · Tasa Bs. ${String(h.rate).replace('.', ',')}` : ''}</div>
+            </div>
+            <div class="amount" style="color:${(h.amtBs || 0) >= 0 ? 'var(--green)' : 'var(--rose)'}">
+              ${(h.amtBs || 0) >= 0 ? '+' : ''}${fmtBS(h.amtBs || 0)}
+              <div class="bs-sub">${(h.amtUsd || 0) >= 0 ? '+' : ''}${fmtUSD(h.amtUsd || 0)}</div>
+            </div>
+            <button class="icon-btn" onclick="deleteGoalHistory(${h.id})">×</button>
+          </div>
+        `).join('');
+      }
+
+      const cwEl = document.getElementById('closedWeeksList');
+      if (!state.closedWeeks.length) {
+        cwEl.innerHTML = '<div class="empty-msg">Aún no has cerrado ninguna semana.</div>';
+      } else {
+        cwEl.innerHTML = state.closedWeeks.map(w => `
+          <div class="list-item">
+            <div class="info">
+              <div class="title">Cierre ${w.date}</div>
+              <div class="meta">${w.jobCount} trabajos · Tasa Bs. ${String(w.rate).replace('.', ',')}</div>
+            </div>
+            <div class="amount" style="color:var(--primary)">
+              ${fmtUSD(w.weeklyPayUsd)}
+              <div class="bs-sub">${fmtBS(w.jobsPaidBs)}</div>
+            </div>
+            <button class="icon-btn" onclick="deleteClosedWeek(${w.id})">×</button>
+          </div>
+        `).join('');
+      }
+
+      const jobsNominalUsd = state.jobs.reduce((s, j) => s + Number(j.amount || 0), 0);
+      document.getElementById('jobCountBadge').textContent = `${state.jobs.length} trabajo${state.jobs.length === 1 ? '' : 's'}`;
+      document.getElementById('jobTotalBsDisplay').textContent = fmtBS(jobsTotalBs);
+      document.getElementById('jobTotalUsdNominal').textContent = `Valor hoy: ${fmtUSD(jobsRealUsd)} (${fmtUSD(jobsNominalUsd)} nominal)`;
+      document.getElementById('jobPaidBsDisplay').textContent = fmtBS(jobsPaidBs);
+      document.getElementById('jobPaidUsdDisplay').textContent = fmtUSD(bsToUsdToday(jobsPaidBs));
+      document.getElementById('jobPendingBsDisplay').textContent = fmtBS(jobsPendingBs);
+      document.getElementById('jobPendingUsdDisplay').textContent = fmtUSD(bsToUsdToday(jobsPendingBs));
+
+      const jobDiff = jobsRealUsd - jobsNominalUsd;
+      const jobInfEl = document.getElementById('jobInflationNote');
+      if (state.jobs.length === 0) {
+        jobInfEl.textContent = 'Cada trabajo guarda su monto real en Bs. según la tasa del día en que lo hiciste.';
+      } else if (Math.abs(jobDiff) >= 0.01) {
+        jobInfEl.textContent = `📊 Tasa ajustada: ${fmtBS(jobsTotalBs)} reales (${fmtUSD(jobsRealUsd)} hoy vs ${fmtUSD(jobsNominalUsd)} nominal).`;
+      } else {
+        jobInfEl.textContent = `✅ Todo cuadrado a tasa actual: ${fmtBS(jobsTotalBs)} (${fmtUSD(jobsRealUsd)}).`;
+      }
+
+      const liveDay = getDayNameFromDate(new Date());
+      const liveWeekDates = getAutoDatesForWeek(new Date());
+      state.dayDates = { ...state.dayDates, ...liveWeekDates };
+      if (state.lastAutoDay !== liveDay) {
+        if (state.lastAutoDay !== undefined) {
+          state.selectedDay = liveDay;
+        }
+        state.lastAutoDay = liveDay;
+        saveState();
+      }
+
+      const pillsEl = document.getElementById('dayPills');
+      pillsEl.innerHTML = WORK_DAYS.map(day => {
+        const dayBs = state.jobs.filter(j => j.day === day).reduce((s, j) => s + Number(j.bs || 0), 0);
+        const dayUsd = bsToUsdToday(dayBs);
+        const isActive = day === state.selectedDay;
+        return `
+          <button class="day-pill ${isActive ? 'active' : ''}" onclick="selectDay('${day}')">
+            ${day}
+            <span class="dp-amt">${fmtUSD(dayUsd)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const selDayBs = state.jobs.filter(j => j.day === state.selectedDay).reduce((s, j) => s + Number(j.bs || 0), 0);
+      document.getElementById('selectedDayTotalBadge').textContent = `${state.selectedDay}: ${fmtBS(selDayBs)}`;
+      document.getElementById('jobDateLabel').textContent = `Fecha para ${state.selectedDay}`;
+      document.getElementById('jobDateInput').value = state.dayDates[state.selectedDay] || '';
+
+      const displayedJobs = state.showAllJobs ? state.jobs : state.jobs.filter(j => j.day === state.selectedDay);
+      document.getElementById('jobListTitle').textContent = state.showAllJobs ? 'Todos los trabajos' : `Trabajos de ${state.selectedDay}`;
+      document.getElementById('toggleAllJobsBtn').textContent = state.showAllJobs ? `Ver ${state.selectedDay}` : 'Ver todos';
+
+      const jobListEl = document.getElementById('jobList');
+      if (!displayedJobs.length) {
+        jobListEl.innerHTML = `<div class="empty-msg">No hay trabajos registrados en ${state.selectedDay}.</div>`;
+      } else {
+        jobListEl.innerHTML = displayedJobs.map(j => `
+          <div class="list-item">
+            <div class="info">
+              <div class="title">${j.type} ${state.showAllJobs ? `<span class="badge badge-blue" style="margin-left:4px;">${j.day}</span>` : ''}</div>
+              <div class="meta">${j.comment ? j.comment + ' · ' : ''}${j.date} · Tasa Bs. ${String(j.rate || state.rate).replace('.', ',')}</div>
+            </div>
+            <button class="paid-toggle ${j.paid ? '' : 'pending'}" onclick="toggleJobPaid(${j.id})">${j.paid ? 'Cobrado' : 'Pendiente'}</button>
+            <div class="amount" style="color:${j.paid ? 'var(--green)' : 'var(--amber)'}">
+              ${fmtBS(j.bs || 0)}
+              <div class="bs-sub">${fmtUSD(j.amount)}</div>
+            </div>
+            <button class="icon-btn" onclick="deleteJob(${j.id})">×</button>
+          </div>
+        `).join('');
+      }
+
+      const wpInput = document.getElementById('weeklyPay');
+      if (document.activeElement !== wpInput) {
+        wpInput.value = state.weeklyPay ? String(state.weeklyPay).replace('.', ',') : '';
+      }
+      document.getElementById('weeklyPayBs').textContent = fmtBS(usdToBsToday(state.weeklyPay));
+
+      const pctSum = Number(state.splits.reduce((s, x) => s + Number(x.pct || 0), 0).toFixed(1));
+      const pctLabel = document.getElementById('pctSumLabel');
+      pctLabel.textContent = `Total: ${pctSum}%`;
+      pctLabel.style.color = pctSum === 100 ? 'var(--green)' : 'var(--amber)';
+
+      document.getElementById('splitRows').innerHTML = state.splits.map(s => {
+        const amt = getSplitAmount(s.key);
+        return `
+          <div class="split-row">
+            <div class="s-name"><span class="dot" style="background:${s.color}"></span>${s.name}</div>
+            <input type="number" min="0" max="100" step="0.5" value="${s.pct}" onchange="updateSplitPct('${s.key}', this.value)" />
+            <div>
+              <div class="s-amt">${fmtUSD(amt)}</div>
+              <div class="s-bs">${fmtBS(usdToBsToday(amt))}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      drawDonut('weekChart', 'weekLegend', state.splits.map(s => ({
+        label: s.name,
+        value: getSplitAmount(s.key),
+        color: s.color
+      })));
+
+      renderFundCard('rent', 'rentRealUsdDisplay', 'rentBankBsDisplay', 'rentInflationNote', 'rentHistory');
+      renderFundCard('week', 'weekFundRealUsdDisplay', 'weekFundBankBsDisplay', 'weekFundInflationNote', 'weekFundHistory');
+      renderFundCard('emergency', 'emergencyRealUsdDisplay', 'emergencyBankBsDisplay', 'emergencyInflationNote', 'emergencyHistory');
+
+      const oweTotal = state.debts.filter(d => d.type === 'owe').reduce((s, d) => s + Math.max(0, d.total - d.paid), 0);
+      const owedTotal = state.debts.filter(d => d.type === 'owed').reduce((s, d) => s + Math.max(0, d.total - d.paid), 0);
+      document.getElementById('oweTotalDisplay').textContent = fmtUSD(oweTotal);
+      document.getElementById('oweTotalBs').textContent = fmtBS(usdToBsToday(oweTotal));
+      document.getElementById('owedTotalDisplay').textContent = fmtUSD(owedTotal);
+      document.getElementById('owedTotalBs').textContent = fmtBS(usdToBsToday(owedTotal));
+
+      const debtListEl = document.getElementById('debtList');
+      if (!state.debts.length) {
+        debtListEl.innerHTML = '<div class="empty-msg">No tienes deudas registradas.</div>';
+      } else {
+        debtListEl.innerHTML = state.debts.map(d => {
+          const rem = Math.max(0, d.total - d.paid);
+          const pct = d.total > 0 ? Math.min(100, (d.paid / d.total) * 100) : 0;
+          const histHtml = (d.payments && d.payments.length)
+            ? `<div class="mini-hist">${d.payments.map(p => `• ${p.date}: +${fmtUSD(p.amtUsd)} (${fmtBS(p.amtBs)})`).join('<br/>')}</div>`
+            : '';
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid rgba(51,65,85,0.5);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <span class="badge ${d.type === 'owe' ? 'badge-red' : 'badge-green'}">${d.type === 'owe' ? 'Yo debo' : 'Me deben'}</span>
+                  <span class="badge badge-blue" style="margin-left:3px;">${d.currency || 'USD'}</span>
+                  <strong style="margin-left:5px; font-size:0.88rem;">${d.name}</strong>
+                </div>
+                <button class="icon-btn" onclick="deleteDebt(${d.id})">×</button>
+              </div>
+              <div class="progress-wrap" style="height:8px; margin:8px 0 4px;">
+                <div class="progress-bar" style="width:${pct}%; background:${d.type === 'owe' ? 'var(--rose)' : 'var(--green)'}"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted);">
+                <span>Resta: <strong style="color:var(--text)">${fmtUSD(rem)}</strong> (${fmtBS(usdToBsToday(rem))})</span>
+                ${rem > 0 ? `<button class="btn btn-outline btn-sm" onclick="payDebt(${d.id})">Abonar</button>` : '<span style="color:var(--green); font-weight:700;">Pagada</span>'}
+              </div>
+              ${histHtml}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    document.getElementById('exchangeRate').addEventListener('input', e => {
+      const val = parseDecimal(e.target.value);
+      state.rate = isNaN(val) ? 0 : val;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('weeklyPay').addEventListener('input', e => {
+      const val = parseDecimal(e.target.value);
+      state.weeklyPay = isNaN(val) ? 0 : val;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('jobDateInput').addEventListener('change', e => {
+      state.dayDates[state.selectedDay] = e.target.value;
+      saveState();
+    });
+
+    syncDayAuto(false);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncDayAuto(true);
+        saveState();
+        renderAll();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      syncDayAuto(true);
+      saveState();
+      renderAll();
+    });
+
+    setInterval(() => {
+      const currentLiveDay = getDayNameFromDate(new Date());
+      if (state.selectedDay !== currentLiveDay && state.lastAutoDay !== currentLiveDay) {
+        syncDayAuto(true);
+        saveState();
+        renderAll();
+      }
+    }, 60000);
+
+    renderAll();
+    fetchAutoRate(false);
+  </script>
+</body>
+</html>
